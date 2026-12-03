@@ -1,5 +1,5 @@
 const Joi = require('joi');
-const bookCopyModel = require('./bookCopyModel');
+const bookCopyModel = require('../models/bookCopyModel');
 
 const copySchema = Joi.object({
     isbn: Joi.string().length(10).required(),

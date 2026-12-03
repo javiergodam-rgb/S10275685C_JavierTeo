@@ -28,6 +28,37 @@ async function getCopy(isbn, copyNo) {
     }
 }
 
+async function bookExists(isbn) {
+    let connection;
+    try {
+        connection = await sql.connect(dbConfig);
+        const result = await connection.request()
+            .input('isbn', sql.Char(10), isbn)
+            .query('SELECT ISBN FROM Book WHERE ISBN = @isbn');
+        return result.recordset.length > 0;
+    } finally {
+        if (connection) await connection.close();
+    }
+}
+
+async function addCopy(isbn, copyNo, rentalRate) {
+    let connection;
+    try {
+        connection = await sql.connect(dbConfig);
+        const request = connection.request();
+        request.input('isbn', sql.Char(10), isbn);
+        request.input('copyNo', sql.TinyInt, copyNo);
+        request.input('rentalRate', sql.SmallMoney, rentalRate);
+        const result = await request.query(
+            "INSERT INTO BookCopy (ISBN, CopyNo, RentalRate, Status) " +
+            "OUTPUT INSERTED.* VALUES (@isbn, @copyNo, @rentalRate, 'D')"
+        );
+        return result.recordset[0];
+    } finally {
+        if (connection) await connection.close();
+    }
+}
+
 async function updateRate(isbn, copyNo, rentalRate) {
     let connection;
     try {
@@ -105,6 +136,8 @@ async function markReturned(isbn, copyNo) {
 
 module.exports = {
     getCopy,
+    bookExists,
+    addCopy,
     updateRate,
     deleteCopy,
     checkAvailable,

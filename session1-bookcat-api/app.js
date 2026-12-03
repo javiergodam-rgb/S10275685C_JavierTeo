@@ -41,6 +41,7 @@ app.post('/books', bookController.createBook);
 
 // BookCopy routes
 app.get('/books/:isbn/copies/:copyNo', bookCopyController.getCopy);
+app.post('/books/:isbn/copies', bookCopyController.createCopy);
 app.put('/books/:isbn/copies/:copyNo', bookCopyController.updateRate);
 app.delete('/books/:isbn/copies/:copyNo', bookCopyController.deleteCopy);
 app.put('/books/:isbn/copies/:copyNo/rent', bookCopyController.rentCopy);

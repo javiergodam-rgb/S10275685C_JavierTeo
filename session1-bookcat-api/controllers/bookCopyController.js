@@ -6,6 +6,11 @@ const copySchema = Joi.object({
     copyNo: Joi.number().integer().min(1).required()
 });
 
+const addCopySchema = Joi.object({
+    copyNo: Joi.number().integer().min(1).required(),
+    rentalRate: Joi.number().positive().required()
+});
+
 async function getCopy(req, res) {
     try {
         const copy = await bookCopyModel.getCopy(req.params.isbn, req.params.copyNo);
@@ -16,6 +21,35 @@ async function getCopy(req, res) {
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Database error' });
+    }
+}
+
+async function createCopy(req, res) {
+    const isbn = req.params.isbn;
+    if (!isbn || isbn.length !== 10) {
+        return res.status(400).json({ error: 'Invalid ISBN' });
+    }
+
+    const { error, value } = addCopySchema.validate(req.body);
+    if (error) {
+        return res.status(400).json({ error: error.details[0].message });
+    }
+
+    try {
+        const exists = await bookCopyModel.bookExists(isbn);
+        if (!exists) {
+            return res.status(404).json({ error: 'Not found' });
+        }
+
+        const created = await bookCopyModel.addCopy(isbn, value.copyNo, value.rentalRate);
+        return res.status(201).json(created);
+    } catch (err) {
+        const sqlErrNum = err.number || err.originalError?.info?.number;
+        if (sqlErrNum === 2627 || sqlErrNum === 2601) {
+            return res.status(409).json({ error: 'Copy already exists' });
+        }
+        console.error(err);
+        return res.status(500).json({ error: 'Database error' });
     }
 }
 
@@ -88,6 +122,7 @@ async function returnCopy(req, res) {
 
 module.exports = {
     getCopy,
+    createCopy,
     updateRate,
     deleteCopy,
     rentCopy,

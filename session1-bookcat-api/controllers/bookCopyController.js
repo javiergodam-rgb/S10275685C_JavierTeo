@@ -8,7 +8,7 @@ const copySchema = Joi.object({
 
 const addCopySchema = Joi.object({
     copyNo: Joi.number().integer().min(1).required(),
-    rentalRate: Joi.number().positive().required()
+    rentalRate: Joi.number().min(2.5).required()
 });
 
 async function getCopy(req, res) {

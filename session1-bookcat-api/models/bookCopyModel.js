@@ -50,8 +50,8 @@ async function addCopy(isbn, copyNo, rentalRate) {
         request.input('copyNo', sql.TinyInt, copyNo);
         request.input('rentalRate', sql.SmallMoney, rentalRate);
         const result = await request.query(
-            "INSERT INTO BookCopy (ISBN, CopyNo, RentalRate, Status) " +
-            "OUTPUT INSERTED.* VALUES (@isbn, @copyNo, @rentalRate, 'D')"
+            "INSERT INTO BookCopy (ISBN, CopyNo, RentalRate, Status, DateIn) " +
+            "OUTPUT INSERTED.* VALUES (@isbn, @copyNo, @rentalRate, 'D', GETDATE())"
         );
         return result.recordset[0];
     } finally {

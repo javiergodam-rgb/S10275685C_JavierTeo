@@ -333,6 +333,7 @@ app.put('/books/:isbn/copies/:copyNo', async (req, res) => {
         res.status(200).json(result.recordset[0]);
     } catch (err) {
         console.error(err);
+        res.sta
         res.status(500).json({ error: 'Database error' });
     } finally {
         if (connection) await connection.close();
